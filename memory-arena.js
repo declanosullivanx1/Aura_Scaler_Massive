@@ -1,7 +1,7 @@
 /**
  * Hardened Linear Memory Arena & 128-Byte Cache-Line Aligned Allocator
- * UUID v7: 01a220ee-a340-7178-902d-d9cb8e00c0b3
- * Timestamp: 2026-11-28T06:54:00.000Z
+ * UUID v7: 01a2214c-0580-7ff8-b867-d2585135537e
+ * Timestamp: 2026-11-28T08:36:00.000Z
  * Domain: DOM-01 (Low-Level Memory & SIMD Compute)
  */
 
@@ -13,7 +13,6 @@ export const ARENA_CONFIG = Object.freeze({
 });
 
 export const SLAB_OFFSETS = Object.freeze({
-  // Voice Parameter Slabs (0x00000000 - 0x0007FFFF : 512 KB)
   VOICE_ACTIVE:     0x00000000, // Uint8Array   [16,384 B padded]
   PARAM_GAIN:       0x00004000, // Float32Array [65,536 B]
   PARAM_PITCH_HZ:   0x00014000, // Float32Array [65,536 B]
@@ -22,28 +21,23 @@ export const SLAB_OFFSETS = Object.freeze({
   FILTER_CUTOFF:    0x00044000, // Float32Array [65,536 B]
   FILTER_RES:       0x00054000, // Float32Array [65,536 B]
 
-  // Filter States & Procedural Generators (0x00080000 - 0x001FFFFF : 1.5 MB)
   STATE_S1:         0x00080000, // Float32Array [65,536 B]
   STATE_S2:         0x00090000, // Float32Array [65,536 B]
   STATE_S3:         0x000A0000, // Float32Array [65,536 B]
   STATE_S4:         0x000B0000, // Float32Array [65,536 B]
   NOISE_STATE:      0x000C0000, // Float32Array [327,680 B] (8 states x 10,000 voices)
 
-  // Physical Delay Line Arena (0x00200000 - 0x009FFFFF : 8 MB)
-  DELAY_POOLS:      0x00200000, // Float32Array [2,097,152 floats]
+  DELAY_POOLS:      0x00200000, // Float32Array [2,097,152 floats = 8 MB]
   DELAY_READ_PTRS:  0x00A00000, // Uint32Array  [65,536 B]
   DELAY_LENGTHS:    0x00A10000, // Uint32Array  [65,536 B]
 
-  // Lock-Free SPSC Control & Data Ring (0x00B00000 - 0x00B1FFFF : 128 KB)
   SPSC_CONTROL:     0x00B00000, // Atomic Head/Tail [64-byte isolated cache lines]
   SPSC_PAYLOAD:     0x00B00100, // 4,096 Slots x 16 Bytes [65,536 B]
 
-  // Telemetry, Clock Synchronization & Safety Blocks (0x00B20000 - 0x00B20FFF : 4 KB)
   TELEMETRY_BLOCK:  0x00B20000, // Uint32Array  [1,024 B]
   INPUT_MIC_SLAB:   0x00B30000, // Float32Array [65,536 B]
   OPFS_RING_SLAB:   0x00B40000, // 16,384 Stereo Frames [131,072 B = 128 KB]
 
-  // Dedicated Visualizer Tap Ring (0x00B50000 - 0x00B5FFFF : 64 KB)
   VIS_TAP_RING:     0x00B50000, // Visualizer Tap Control Block
   VIS_TAP_DATA_IN:  0x00B50080, // Float32Array [128 floats = 512 B]
   VIS_TAP_DATA_OUT: 0x00B50280, // Float32Array [128 floats = 512 B]

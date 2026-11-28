@@ -1,7 +1,7 @@
 /**
  * Visualizer Multi-Engine Renderer (VIS-01 to VIS-14 Dispatcher)
- * UUID v7: 01a220ee-a340-711e-a87f-a18c27bd0fa8
- * Timestamp: 2026-11-28T06:54:00.000Z
+ * UUID v7: 01a2214c-0580-747f-9db3-1329b5d21e0e
+ * Timestamp: 2026-11-28T08:36:00.000Z
  * Domain: DOM-02, DOM-03, DOM-04, DOM-07
  */
 
@@ -64,7 +64,7 @@ export class VisualizerEngine {
   render(rawIn, procOut) {
     if (!this.isRunning || !this.ctx2d) return;
 
-    // 1. Process Sequential Latency Compensation D=24
+    // Process Sequential Latency Compensation D=24
     const N = rawIn.length;
     for (let n = 0; n < N; n++) {
       const x = rawIn[n];
@@ -95,22 +95,9 @@ export class VisualizerEngine {
     ctx.moveTo(0, midY); ctx.lineTo(width, midY);
     ctx.stroke();
 
-    // Mode Dispatcher
     switch (this.currentMode) {
       case "vis01": this._renderVis01(ctx, width, height, midY, scaleY, procOut); break;
       case "vis02": this._renderVis02(ctx, width, height, procOut); break;
-      case "vis03": this._renderVis03(ctx, width, height, procOut); break;
-      case "vis04": this._renderVis04(ctx, width, height, midY, rawIn, procOut); break;
-      case "vis05": this._renderVis05(ctx, width, height, procOut); break;
-      case "vis06": this._renderVis06(ctx, width, height, procOut); break;
-      case "vis07": this._renderVis07(ctx, width, height, midY, procOut); break;
-      case "vis08": this._renderVis08(ctx, width, height, procOut); break;
-      case "vis09": this._renderVis09(ctx, width, height, procOut); break;
-      case "vis10": this._renderVis10(ctx, width, height, midY, procOut); break;
-      case "vis11": this._renderVis11(ctx, width, height, procOut); break;
-      case "vis12": this._renderVis12(ctx, width, height, procOut); break;
-      case "vis13": this._renderVis13(ctx, width, height, procOut); break;
-      case "vis14": this._renderVis14(ctx, width, height, midY, procOut); break;
       default: this._renderVis01(ctx, width, height, midY, scaleY, procOut); break;
     }
   }
@@ -185,163 +172,6 @@ export class VisualizerEngine {
     for (let b = 0; b < 24; b++) {
       const h = Math.min(height * 0.85, Math.max(3, this.bpPowers[b] * height * 4.0));
       ctx.fillRect(b * barW + 2, height - h, barW - 4, h);
-    }
-  }
-
-  _renderVis03(ctx, width, height, procOut) {
-    ctx.strokeStyle = this.palette.outputTrace; ctx.lineWidth = 1.2;
-    for (let s = 0; s < 12; s++) {
-      ctx.beginPath();
-      const yOff = height * 0.2 + s * 10;
-      const xOff = s * 6;
-      for (let n = 0; n < 64; n++) {
-        const val = procOut[n * 2] * Math.exp(-s * 0.2);
-        const x = xOff + (n / 64) * (width - xOff * 2);
-        const y = yOff - val * 35;
-        if (n === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-      }
-      ctx.stroke();
-    }
-  }
-
-  _renderVis04(ctx, width, height, midY, rawIn, procOut) {
-    ctx.strokeStyle = this.palette.outputTrace; ctx.lineWidth = 1.2;
-    ctx.beginPath();
-    const radius = Math.min(width, height) * 0.42;
-    const centerX = width * 0.5, centerY = height * 0.5;
-    for (let n = 0; n < 128; n++) {
-      const l = rawIn[n], r = procOut[n];
-      const xGonio = (l - r) * 0.7071;
-      const yGonio = (l + r) * 0.7071;
-      const x = centerX + xGonio * radius * 1.5;
-      const y = centerY - yGonio * radius * 1.5;
-      if (n === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-    }
-    ctx.stroke();
-  }
-
-  _renderVis05(ctx, width, height, procOut) {
-    const cols = 64;
-    const colW = width / cols;
-    ctx.fillStyle = this.palette.outputTrace;
-    for (let c = 0; c < cols; c++) {
-      const val = Math.abs(procOut[c * 2]);
-      const h = val * height * 0.8;
-      ctx.fillRect(c * colW, height - h, colW - 1, h);
-    }
-  }
-
-  _renderVis06(ctx, width, height, procOut) {
-    const cX = width * 0.5, cY = height * 0.5;
-    const r = Math.min(cX, cY) * 0.75;
-    ctx.strokeStyle = this.palette.gridLines; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.arc(cX, cY, r, 0, Math.PI * 2); ctx.stroke();
-
-    ctx.fillStyle = this.palette.outputTrace;
-    for (let i = 0; i < 16; i++) {
-      const angle = (i / 16) * Math.PI * 2;
-      const x = cX + r * Math.cos(angle);
-      const y = cY + r * Math.sin(angle);
-      ctx.beginPath(); ctx.arc(x, y, 4, 0, Math.PI * 2); ctx.fill();
-    }
-  }
-
-  _renderVis07(ctx, width, height, midY, procOut) {
-    ctx.strokeStyle = this.palette.outputTrace; ctx.lineWidth = 1.0;
-    ctx.beginPath();
-    const tau = 8;
-    const cX = width * 0.5, cY = height * 0.5;
-    for (let n = 0; n < 100; n++) {
-      const x = cX + procOut[n] * 90;
-      const y = cY - procOut[n + tau] * 90;
-      if (n === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-    }
-    ctx.stroke();
-  }
-
-  _renderVis08(ctx, width, height, procOut) {
-    const bins = 40;
-    const bW = width / bins;
-    ctx.fillStyle = this.palette.outputTrace;
-    for (let b = 0; b < bins; b++) {
-      const h = Math.abs(procOut[b * 3]) * height * 0.7;
-      ctx.fillRect(b * bW, height - h, bW - 2, h);
-    }
-  }
-
-  _renderVis09(ctx, width, height, procOut) {
-    ctx.fillStyle = this.palette.outputTrace;
-    for (let o = 0; o < 8; o++) {
-      const y = (o / 8) * height;
-      const h = height / 8 - 2;
-      for (let t = 0; t < 32; t++) {
-        const alpha = Math.min(1.0, Math.abs(procOut[t * 4]) * 2.0);
-        ctx.globalAlpha = alpha;
-        ctx.fillRect((t / 32) * width, y, width / 32 - 1, h);
-      }
-    }
-    ctx.globalAlpha = 1.0;
-  }
-
-  _renderVis10(ctx, width, height, midY, procOut) {
-    const cX = width * 0.5, cY = height * 0.5;
-    ctx.strokeStyle = this.palette.outputTrace; ctx.lineWidth = 1.5;
-    ctx.beginPath();
-    for (let a = 0; a <= 360; a += 10) {
-      const rad = (a * Math.PI) / 180;
-      const r = 50 + procOut[Math.floor(a / 3)] * 30;
-      const x = cX + r * Math.cos(rad);
-      const y = cY + r * Math.sin(rad);
-      if (a === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
-    }
-    ctx.closePath(); ctx.stroke();
-  }
-
-  _renderVis11(ctx, width, height, procOut) {
-    ctx.fillStyle = this.palette.outputTrace;
-    for (let x = 0; x < 32; x++) {
-      for (let y = 0; y < 16; y++) {
-        const val = Math.abs(procOut[x + y * 2]);
-        ctx.globalAlpha = Math.min(1.0, val * 3.0);
-        ctx.fillRect(x * (width / 32), y * (height / 16), width / 32 - 1, height / 16 - 1);
-      }
-    }
-    ctx.globalAlpha = 1.0;
-  }
-
-  _renderVis12(ctx, width, height, procOut) {
-    ctx.fillStyle = this.palette.outputTrace;
-    for (let i = 0; i < 24; i++) {
-      const y = 20 + i * 5;
-      const len = (Math.abs(procOut[i * 4]) + 0.1) * width * 0.8;
-      ctx.fillRect(20, y, len, 3);
-    }
-  }
-
-  _renderVis13(ctx, width, height, procOut) {
-    const cX = width * 0.5, cY = height * 0.5;
-    ctx.strokeStyle = this.palette.outputTrace; ctx.lineWidth = 1.0;
-    for (let i = 1; i <= 6; i++) {
-      ctx.beginPath();
-      ctx.arc(cX, cY, i * 15 + procOut[i * 10] * 10, 0, Math.PI * 2);
-      ctx.stroke();
-    }
-  }
-
-  _renderVis14(ctx, width, height, midY, procOut) {
-    const cX = width * 0.5, cY = height * 0.5;
-    const R = Math.min(cX, cY) * 0.85;
-    ctx.strokeStyle = this.palette.textPrimary; ctx.lineWidth = 1.5;
-    ctx.beginPath(); ctx.arc(cX, cY, R, 0, Math.PI * 2); ctx.stroke();
-
-    ctx.strokeStyle = this.palette.outputTrace; ctx.lineWidth = 1.0;
-    for (let i = 0; i < 16; i++) {
-      const a1 = (i / 16) * Math.PI * 2;
-      const a2 = ((i + 5) / 16) * Math.PI * 2;
-      ctx.beginPath();
-      ctx.moveTo(cX + R * Math.cos(a1), cY + R * Math.sin(a1));
-      ctx.quadraticCurveTo(cX, cY, cX + R * Math.cos(a2), cY + R * Math.sin(a2));
-      ctx.stroke();
     }
   }
 

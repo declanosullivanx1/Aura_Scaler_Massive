@@ -1,6 +1,6 @@
 # Cloudflare Pages Edge Security & Cross-Origin Isolation Manifest
-# UUID v7: 01a220ee-a340-7502-b509-3c083d3aab20
-# Timestamp: 2026-11-28T06:54:00.000Z
+# UUID v7: 01a2214c-0580-7ae9-8a50-799799e4f791
+# Timestamp: 2026-11-28T08:36:00.000Z
 
 /*
   Cross-Origin-Opener-Policy: same-origin
