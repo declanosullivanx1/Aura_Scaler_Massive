@@ -1,8 +1,8 @@
 /**
- * Lock-Free Single-Producer Single-Consumer (SPSC) Ring Buffer
- * UUID v7: 01a2201c-1100-7ce0-8514-7bc387ff725f
- * Timestamp: 2026-11-28T03:04:00.000Z
- * Memory Model: 64-Byte Isolated Atomic Head/Tail with Release-Acquire Semantics
+ * Lock-Free Single-Producer Single-Consumer Parameter Ring Buffer
+ * UUID v7: 01a220c5-7060-7496-afbc-78d6ee4cfb0b
+ * Timestamp: 2026-11-28T06:09:00.000Z
+ * Domain: DOM-07 (Data Plane, Presets & UI Grid Matrix)
  */
 
 import { SLAB_OFFSETS } from "./memory-arena.js";

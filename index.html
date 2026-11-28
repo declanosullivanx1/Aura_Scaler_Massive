@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en" data-theme="light">
 <!--
-  Master Application Shell (Pico.css v2 Responsive Semantic UI)
-  UUID v7: 01a2201c-1100-7f64-9c5b-096f548bcdd8
-  Timestamp: 2026-11-28T03:04:00.000Z
+  Master Application Shell with Full Hardware I/O, Multi-Category Matrix & Dual 14-Mode Visualizers
+  UUID v7: 01a220ee-a340-71cd-9f3a-9e95003cc384
+  Timestamp: 2026-11-28T06:54:00.000Z
 -->
 <head>
   <meta charset="utf-8">
@@ -15,43 +15,77 @@
   <script src="https://unpkg.com/tabulator-tables@6.2.1/dist/js/tabulator.min.js"></script>
 
   <style>
-    :root { --pico-font-size: 88%; }
-    .scorecard-panel {
-      margin-top: 1rem;
+    :root { --pico-font-size: 85%; }
+    .transport-bar { display: flex; gap: 0.5rem; margin-bottom: 0.75rem; }
+    .transport-bar button { flex: 1; min-height: 48px; font-weight: bold; }
+    .panel-card {
       border: 1px solid var(--pico-muted-border-color);
       border-radius: var(--pico-border-radius);
-      padding: 1rem;
+      padding: 0.75rem 1rem;
+      margin-bottom: 0.75rem;
       background: var(--pico-card-background-color);
     }
-    .scorecard-header {
+    .panel-header {
       display: flex;
       justify-content: space-between;
       align-items: center;
-      margin-bottom: 0.75rem;
+      margin-bottom: 0.5rem;
+    }
+    .panel-header strong {
+      font-size: 0.88rem;
+      text-transform: uppercase;
+      letter-spacing: 0.05rem;
+    }
+    .toggle-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 0.4rem;
+    }
+    .toggle-grid label {
+      display: flex;
+      align-items: center;
+      gap: 0.4rem;
+      margin-bottom: 0;
+      font-size: 0.8rem;
+      cursor: pointer;
     }
     .badge-pass {
       background-color: #2e7d32;
       color: #fff;
-      padding: 0.25rem 0.5rem;
+      padding: 0.2rem 0.5rem;
       border-radius: 4px;
       font-weight: bold;
-      font-size: 0.8rem;
+      font-size: 0.75rem;
     }
     .score-metric {
       font-family: monospace;
-      font-size: 1.35rem;
+      font-size: 1.25rem;
       font-weight: bold;
       color: var(--pico-primary);
+    }
+    .canvas-container {
+      width: 100%;
+      height: 160px;
+      background: var(--pico-background-color);
+      border-radius: var(--pico-border-radius);
+      overflow: hidden;
+      margin-top: 0.5rem;
+      border: 1px solid var(--pico-muted-border-color);
+    }
+    .canvas-container canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
     }
     .touch-target { min-height: 48px; min-width: 48px; }
   </style>
 </head>
 <body>
   <main class="container">
-    <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+    <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.5rem;">
       <div>
-        <h2 style="margin-bottom: 0;">DSP Core Production Matrix</h2>
-        <small style="color: var(--pico-muted-color);">1,000 to 10,000 Streams | 48.0 kHz Canonical Engine</small>
+        <h3 style="margin-bottom: 0;">DSP Core Production Matrix</h3>
+        <small style="color: var(--pico-muted-color);">100 to 10,000 Streams | Full Hardware I/O & Dual Visualizers</small>
       </div>
       <fieldset style="margin-bottom: 0;">
         <label for="theme-toggle" style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0;">
@@ -61,58 +95,243 @@
       </fieldset>
     </header>
 
-    <section aria-label="Audio Controls">
-      <div class="grid">
-        <div><button id="btn-audio-boot" class="touch-target contrast" style="width: 100%;">Initialize Audio Engine</button></div>
-        <div><button id="btn-audio-mute" class="touch-target secondary" style="width: 100%;" disabled>Mute Output</button></div>
+    <!-- Master Transport Bar -->
+    <section aria-label="Transport Controls">
+      <div class="transport-bar">
+        <button id="btn-audio-start" class="contrast touch-target">Start / Resume</button>
+        <button id="btn-audio-pause" class="secondary touch-target" disabled>Pause</button>
+        <button id="btn-audio-stop" class="outline touch-target" disabled>Stop</button>
+        <button id="btn-audio-mute" class="secondary touch-target" disabled>Mute</button>
       </div>
     </section>
 
-    <section aria-label="I/O Routing Configuration" style="margin-top: 0.75rem;">
+    <!-- Hardware Peripheral & Capacity Selection -->
+    <section class="panel-card" aria-label="Hardware & Capacity Selection">
       <div class="grid">
         <div>
-          <label for="input-source-select">Input Source
-            <select id="input-source-select" class="touch-target">
-              <option value="mic_raw">Live Microphone (mic_raw)</option>
-              <option value="noise_white">White Noise (noise_white)</option>
-              <option value="noise_pink">Pink Noise (noise_pink)</option>
-              <option value="noise_brown">Brown Noise (noise_brown)</option>
-              <option value="noise_velvet">Velvet Noise (noise_velvet)</option>
-              <option value="noise_chaotic_logistic">Chaotic Logistic Map (noise_chaotic_logistic)</option>
-              <option value="osc_wavetable" selected>Wavetable Oscillator (osc_wavetable)</option>
+          <label for="stream-tier-select"><strong>Active Stream Capacity Tier</strong>
+            <select id="stream-tier-select" class="touch-target">
+              <option value="100">100 Streams</option>
+              <option value="500">500 Streams</option>
+              <option value="1000">1,000 Streams (Phase 1 Baseline)</option>
+              <option value="5000">5,000 Streams (Phase 2 Scale)</option>
+              <option value="10000" selected>10,000 Streams (Phase 3 Full Load)</option>
             </select>
           </label>
         </div>
         <div>
-          <label for="output-sink-select">Output Sink
-            <select id="output-sink-select" class="touch-target">
-              <option value="master_stereo" selected>Master Stereo Bus (master_stereo)</option>
-              <option value="binaural_virtualizer">Binaural HRTF Spatializer (binaural_virtualizer)</option>
-              <option value="ambisonics_b_format">Ambisonics B-Format Encoder (ambisonics_b_format)</option>
-              <option value="multichannel_direct">Multichannel Direct (multichannel_direct)</option>
+          <label for="input-device-select"><strong>Sound Input Device (Microphone)</strong>
+            <select id="input-device-select" class="touch-target">
+              <option value="default">Default Input Device</option>
+            </select>
+          </label>
+        </div>
+        <div>
+          <label for="output-device-select"><strong>Sound Output Device (Speaker/Headphone)</strong>
+            <select id="output-device-select" class="touch-target">
+              <option value="default">Default Output Device</option>
             </select>
           </label>
         </div>
       </div>
     </section>
 
-    <section class="scorecard-panel" aria-label="Adversarial Audit Scorecard">
-      <div class="scorecard-header">
+    <!-- Synchronized Live Quality & Adversarial Scorecard Panel -->
+    <section class="panel-card" aria-label="Adversarial Audit Scorecard">
+      <div class="panel-header">
         <div>
-          <strong style="font-size: 1.05rem;">Synchronized Live Audit Scorecard</strong>
-          <div style="font-size: 0.75rem; color: var(--pico-muted-color);">Continuous Invariant & Governor Monitor</div>
+          <strong>Synchronized Live Audit Scorecard</strong>
+          <div style="font-size: 0.75rem; color: var(--pico-muted-color);">Continuous Invariant & Latency Telemetry</div>
         </div>
         <div><span id="scorecard-badge" class="badge-pass">100.00 / 100.00 ZERO-DEFECT</span></div>
       </div>
       <div class="grid">
-        <div><small>Memory Slab Alignment</small><div id="sc-memory" class="score-metric">PASS</div></div>
-        <div><small>Welford Stability (M2 &ge; 0)</small><div id="sc-welford" class="score-metric">PASS</div></div>
-        <div><small>Limiter Ceiling (&le; -0.3dB)</small><div id="sc-limiter" class="score-metric">PASS</div></div>
-        <div><small>Active Stream Tier</small><div id="sc-tier" class="score-metric">10,000</div></div>
+        <div><small>Memory Isolation</small><div id="sc-memory" class="score-metric">PASS (128B)</div></div>
+        <div><small>Welford Stability</small><div id="sc-welford" class="score-metric">STABLE (M2&ge;0)</div></div>
+        <div><small>True-Peak Ceiling</small><div id="sc-limiter" class="score-metric">LOCK (-0.30dBTP)</div></div>
+        <div><small>Integrated Loudness</small><div id="sc-lufs" class="score-metric">-14.0 LUFS</div></div>
       </div>
     </section>
 
-    <section style="margin-top: 1rem;" aria-label="Parameter Table">
+    <!-- VIEWPORT 1: Tri-Axis Profile Visualizer -->
+    <section class="panel-card" aria-label="Tri-Axis Visualizer Viewport">
+      <div class="panel-header">
+        <div>
+          <strong>1. Tri-Axis Profile Visualizer (Approach / Method / Signal Delta)</strong>
+        </div>
+        <fieldset style="margin-bottom: 0;">
+          <label for="toggle-tri-axis" style="margin-bottom: 0;">
+            <input type="checkbox" id="toggle-tri-axis" role="switch">
+            <span>Enable</span>
+          </label>
+        </fieldset>
+      </div>
+
+      <div id="tri-axis-viewport" style="display: none;">
+        <div class="grid">
+          <div>
+            <label for="select-tri-axis-mode">Visualizer Architecture
+              <select id="select-tri-axis-mode" class="touch-target">
+                <option value="vis01" selected>VIS-01: Tri-Plane Oscilloscopic Strip (Popular)</option>
+                <option value="vis02">VIS-02: 24-Band Bark Spectrum (Popular)</option>
+                <option value="vis03">VIS-03: CSD 3D Waterfall Surface (Known)</option>
+                <option value="vis04">VIS-04: Analytic Polar Phase Goniometer (Known)</option>
+                <option value="vis05">VIS-05: 2D Masking Spectrogram (Standard)</option>
+                <option value="vis06">VIS-06: Line Spectral Frequencies Dial (Standard)</option>
+                <option value="vis07">VIS-07: 3D Phase-Space Attractor (Revolutionary)</option>
+                <option value="vis08">VIS-08: Reverb Tap-Density Histogram (Revolutionary)</option>
+                <option value="vis09">VIS-09: Morlet CWT Scalogram (Cutting-Edge)</option>
+                <option value="vis10">VIS-10: 3D HOA Radiation Balloon (Cutting-Edge)</option>
+                <option value="vis11">VIS-11: Smoothed Pseudo-Wigner-Ville (Bleeding-Edge)</option>
+                <option value="vis12">VIS-12: Persistent Homology Barcodes (Bleeding-Edge)</option>
+                <option value="vis13">VIS-13: Quantum Moyal Phase Flow (Hypothetical)</option>
+                <option value="vis14">VIS-14: Holographic Poincaré Disk (Hypothetical)</option>
+              </select>
+            </label>
+          </div>
+          <div>
+            <label>Signal Plane Display</label>
+            <div class="grid" style="margin-bottom: 0;">
+              <button id="btn-plane-input" class="outline secondary" style="padding: 0.3rem;">x[n] Input</button>
+              <button id="btn-plane-output" class="outline secondary" style="padding: 0.3rem;">y[n] Output</button>
+              <button id="btn-plane-delta" class="outline secondary" style="padding: 0.3rem;">Δ[n] Delta</button>
+              <button id="btn-plane-all" class="secondary" style="padding: 0.3rem;">All Planes</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="canvas-container">
+          <canvas id="tri-axis-canvas"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- VIEWPORT 2: Profile Scales Visualizer -->
+    <section class="panel-card" aria-label="Profile Scales Viewport">
+      <div class="panel-header">
+        <div>
+          <strong>2. Profile Scales Visualizer (100 to 10k Streams Manifold Reduction)</strong>
+        </div>
+        <fieldset style="margin-bottom: 0;">
+          <label for="toggle-scales" style="margin-bottom: 0;">
+            <input type="checkbox" id="toggle-scales" role="switch">
+            <span>Enable</span>
+          </label>
+        </fieldset>
+      </div>
+
+      <div id="scales-viewport" style="display: none;">
+        <div>
+          <label for="select-scales-mode">Scale Manifold Architecture
+            <select id="select-scales-mode" class="touch-target">
+              <option value="vis01">VIS-01: Statistical Variance Corridor (Mean ± 2σ)</option>
+              <option value="vis02" selected>VIS-02: 24-Band Stream Energy Manifold Bars</option>
+              <option value="vis03">VIS-03: CSD Modal Decay Wireframe Manifold</option>
+              <option value="vis04">VIS-04: Orbital Scatter Density Nebula</option>
+              <option value="vis05">VIS-05: Collective PBO Spectral Waterfall</option>
+              <option value="vis06">VIS-06: 360-Degree Radial Heat Stability Ring</option>
+              <option value="vis07">VIS-07: Instanced Attractor Point Cloud (2k Vectors)</option>
+              <option value="vis08">VIS-08: Parallel Arrival Histogram & Kurtosis Curve</option>
+              <option value="vis09">VIS-09: Multi-Scale Logarithmic Wavelet Density</option>
+              <option value="vis10">VIS-10: Ambisonic Directivity Vector Mesh Shell</option>
+              <option value="vis11">VIS-11: Bilinear Time-Frequency Matrix Surface</option>
+              <option value="vis12">VIS-12: Betti-0 Topological Cluster Decay Plot</option>
+              <option value="vis13">VIS-13: Hydrodynamic Quantum Interference Field</option>
+              <option value="vis14">VIS-14: AdS/CFT Entanglement Geodesic Tunnel</option>
+            </select>
+          </label>
+        </div>
+
+        <div class="canvas-container">
+          <canvas id="scales-canvas"></canvas>
+        </div>
+      </div>
+    </section>
+
+    <!-- CATEGORY 1: Sound Generation Sources (7 Options Visible) -->
+    <section class="panel-card" aria-label="Sound Sources">
+      <div class="panel-header">
+        <strong>1. Sound Generation Sources (Multi-Enable Layering)</strong>
+        <small id="source-status" style="color: var(--pico-primary);">1 Active</small>
+      </div>
+      <div class="toggle-grid">
+        <label><input type="checkbox" id="src-mic" data-source="mic_raw"> Live Microphone (mic_raw)</label>
+        <label><input type="checkbox" id="src-white" data-source="noise_white"> White Noise (noise_white)</label>
+        <label><input type="checkbox" id="src-pink" data-source="noise_pink"> Pink Noise (noise_pink)</label>
+        <label><input type="checkbox" id="src-brown" data-source="noise_brown"> Brown Noise (noise_brown)</label>
+        <label><input type="checkbox" id="src-velvet" data-source="noise_velvet"> Velvet Noise (noise_velvet)</label>
+        <label><input type="checkbox" id="src-logistic" data-source="noise_chaotic_logistic"> Chaotic Logistic (noise_chaotic_logistic)</label>
+        <label><input type="checkbox" id="src-wavetable" data-source="osc_wavetable" checked> Wavetable Oscillator (osc_wavetable)</label>
+      </div>
+    </section>
+
+    <!-- CATEGORY 2: Filter Topologies (12 Options Visible) -->
+    <section class="panel-card" aria-label="Filter Topologies">
+      <div class="panel-header">
+        <strong>2. Filter Topologies (Multi-Enable Layering)</strong>
+        <small id="topo-status" style="color: var(--pico-primary);">1 Active</small>
+      </div>
+      <div class="toggle-grid">
+        <label><input type="checkbox" id="topo-0" data-topo="0"> 0. 4-Stage Schroeder APF</label>
+        <label><input type="checkbox" id="topo-1" data-topo="1"> 1. Moving Average FIR</label>
+        <label><input type="checkbox" id="topo-2" data-topo="2"> 2. State Variable Filter (SVF)</label>
+        <label><input type="checkbox" id="topo-3" data-topo="3"> 3. Cascaded Biquad IIR</label>
+        <label><input type="checkbox" id="topo-4" data-topo="4"> 4. ZDF 4-Pole Ladder</label>
+        <label><input type="checkbox" id="topo-5" data-topo="5"> 5. Feedback Comb Filter</label>
+        <label><input type="checkbox" id="topo-6" data-topo="6" checked> 6. Karplus-Strong Waveguide</label>
+        <label><input type="checkbox" id="topo-7" data-topo="7"> 7. Parallel Modal Bank</label>
+        <label><input type="checkbox" id="topo-8" data-topo="8"> 8. Polynomial Waveshaper</label>
+        <label><input type="checkbox" id="topo-9" data-topo="9"> 9. Spectral Mask Vocoder</label>
+        <label><input type="checkbox" id="topo-10" data-topo="10"> 10. Variable Crossover (24dB)</label>
+        <label><input type="checkbox" id="topo-11" data-topo="11"> 11. Diode Transistor Ladder</label>
+      </div>
+    </section>
+
+    <!-- CATEGORY 3: Spatial & Temporal Distribution Modes (12 Options Visible) -->
+    <section class="panel-card" aria-label="Distribution Modes">
+      <div class="panel-header">
+        <strong>3. Spatial & Parameter Distribution Modes (Multi-Enable Layering)</strong>
+        <small id="dist-status" style="color: var(--pico-primary);">1 Active</small>
+      </div>
+      <div class="toggle-grid">
+        <label><input type="checkbox" id="dist-0" data-dist="0"> 0. Linear Gradient</label>
+        <label><input type="checkbox" id="dist-1" data-dist="1"> 1. Exponential Curve</label>
+        <label><input type="checkbox" id="dist-2" data-dist="2"> 2. Strided Modulo</label>
+        <label><input type="checkbox" id="dist-3" data-dist="3" checked> 3. Golden Ratio Spiral (&phi;)</label>
+        <label><input type="checkbox" id="dist-4" data-dist="4"> 4. Fibonacci Intervals</label>
+        <label><input type="checkbox" id="dist-5" data-dist="5"> 5. Prime Interleaving</label>
+        <label><input type="checkbox" id="dist-6" data-dist="6"> 6. Stochastic Uniform</label>
+        <label><input type="checkbox" id="dist-7" data-dist="7"> 7. Gaussian Clumping</label>
+        <label><input type="checkbox" id="dist-8" data-dist="8"> 8. Bi-Modal Split</label>
+        <label><input type="checkbox" id="dist-9" data-dist="9"> 9. Harmonic Series</label>
+        <label><input type="checkbox" id="dist-10" data-dist="10"> 10. Chaotic Attractor</label>
+        <label><input type="checkbox" id="dist-11" data-dist="11"> 11. Bit-Reversed Interleave</label>
+      </div>
+    </section>
+
+    <!-- CATEGORY 4: Output Sinks & Safety Protections (Visible) -->
+    <section class="panel-card" aria-label="Output Sinks and Safety">
+      <div class="panel-header">
+        <strong>4. Audio Output Sinks & Master Protection Bus</strong>
+        <small style="color: var(--pico-primary);">Safety Active</small>
+      </div>
+      <div class="toggle-grid">
+        <label><input type="checkbox" id="sink-stereo" data-sink="master_stereo" checked> Master Stereo (master_stereo)</label>
+        <label><input type="checkbox" id="sink-binaural" data-sink="binaural_virtualizer"> Binaural HRTF (binaural_virtualizer)</label>
+        <label><input type="checkbox" id="sink-ambisonics" data-sink="ambisonics_b_format"> Ambisonics B-Format (ambisonics_b_format)</label>
+        <label><input type="checkbox" id="sink-direct" data-sink="multichannel_direct"> Multichannel Direct (multichannel_direct)</label>
+        <label><input type="checkbox" checked disabled> 20 Hz Highpass DC-Blocker</label>
+        <label><input type="checkbox" checked disabled> -0.3 dBFS True-Peak Limiter</label>
+        <label><input type="checkbox" checked disabled> Welford Thermal Governor</label>
+        <label><input type="checkbox" checked disabled> Flush-to-Zero (FTZ) Subnormal Clamp</label>
+      </div>
+    </section>
+
+    <!-- Tabulator Grid -->
+    <section class="panel-card" aria-label="Parameter Table">
+      <div class="panel-header">
+        <strong>Voice Parameter Matrix (Virtual DOM)</strong>
+      </div>
       <div id="preset-grid"></div>
     </section>
   </main>

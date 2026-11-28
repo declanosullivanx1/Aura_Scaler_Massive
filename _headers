@@ -1,13 +1,13 @@
 # Cloudflare Pages Edge Security & Cross-Origin Isolation Manifest
-# UUID v7: 01a2201c-1100-7a4b-96a1-441608f1e009
-# Timestamp: 2026-11-28T03:04:00.000Z
+# UUID v7: 01a220ee-a340-7502-b509-3c083d3aab20
+# Timestamp: 2026-11-28T06:54:00.000Z
 
 /*
   Cross-Origin-Opener-Policy: same-origin
   Cross-Origin-Embedder-Policy: require-corp
   Cross-Origin-Resource-Policy: same-origin
   Strict-Transport-Security: max-age=63072000; includeSubDomains; preload
-  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com; font-src 'self'; img-src 'self' data:; connect-src 'self'; media-src 'self' blob:;
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval' https://cdn.jsdelivr.net https://unpkg.com; style-src 'self' 'unsafe-inline' https://cdn.jsdelivr.net https://unpkg.com; font-src 'self'; img-src 'self' data:; connect-src 'self' https://unpkg.com https://cdn.jsdelivr.net; media-src 'self' blob:; worker-src 'self' blob:;
   X-Frame-Options: DENY
   X-Content-Type-Options: nosniff
   Referrer-Policy: strict-origin-when-cross-origin
