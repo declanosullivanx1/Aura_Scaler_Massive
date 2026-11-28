@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<!--
+  Master Application Shell (Pico.css v2 Responsive Semantic UI)
+  UUID v7: 01a2201c-1100-7f64-9c5b-096f548bcdd8
+  Timestamp: 2026-11-28T03:04:00.000Z
+-->
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Parallel WebAudio DSP Core (10k Streams)</title>
+
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@picocss/pico@2/css/pico.min.css">
+  <link rel="stylesheet" href="https://unpkg.com/tabulator-tables@6.2.1/dist/css/tabulator_simple.min.css">
+  <script src="https://unpkg.com/tabulator-tables@6.2.1/dist/js/tabulator.min.js"></script>
+
+  <style>
+    :root { --pico-font-size: 88%; }
+    .scorecard-panel {
+      margin-top: 1rem;
+      border: 1px solid var(--pico-muted-border-color);
+      border-radius: var(--pico-border-radius);
+      padding: 1rem;
+      background: var(--pico-card-background-color);
+    }
+    .scorecard-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 0.75rem;
+    }
+    .badge-pass {
+      background-color: #2e7d32;
+      color: #fff;
+      padding: 0.25rem 0.5rem;
+      border-radius: 4px;
+      font-weight: bold;
+      font-size: 0.8rem;
+    }
+    .score-metric {
+      font-family: monospace;
+      font-size: 1.35rem;
+      font-weight: bold;
+      color: var(--pico-primary);
+    }
+    .touch-target { min-height: 48px; min-width: 48px; }
+  </style>
+</head>
+<body>
+  <main class="container">
+    <header style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 0.75rem;">
+      <div>
+        <h2 style="margin-bottom: 0;">DSP Core Production Matrix</h2>
+        <small style="color: var(--pico-muted-color);">1,000 to 10,000 Streams | 48.0 kHz Canonical Engine</small>
+      </div>
+      <fieldset style="margin-bottom: 0;">
+        <label for="theme-toggle" style="display: flex; align-items: center; gap: 0.5rem; margin-bottom: 0;">
+          <input type="checkbox" id="theme-toggle" role="switch">
+          <span>Dark Mode</span>
+        </label>
+      </fieldset>
+    </header>
+
+    <section aria-label="Audio Controls">
+      <div class="grid">
+        <div><button id="btn-audio-boot" class="touch-target contrast" style="width: 100%;">Initialize Audio Engine</button></div>
+        <div><button id="btn-audio-mute" class="touch-target secondary" style="width: 100%;" disabled>Mute Output</button></div>
+      </div>
+    </section>
+
+    <section aria-label="I/O Routing Configuration" style="margin-top: 0.75rem;">
+      <div class="grid">
+        <div>
+          <label for="input-source-select">Input Source
+            <select id="input-source-select" class="touch-target">
+              <option value="mic_raw">Live Microphone (mic_raw)</option>
+              <option value="noise_white">White Noise (noise_white)</option>
+              <option value="noise_pink">Pink Noise (noise_pink)</option>
+              <option value="noise_brown">Brown Noise (noise_brown)</option>
+              <option value="noise_velvet">Velvet Noise (noise_velvet)</option>
+              <option value="noise_chaotic_logistic">Chaotic Logistic Map (noise_chaotic_logistic)</option>
+              <option value="osc_wavetable" selected>Wavetable Oscillator (osc_wavetable)</option>
+            </select>
+          </label>
+        </div>
+        <div>
+          <label for="output-sink-select">Output Sink
+            <select id="output-sink-select" class="touch-target">
+              <option value="master_stereo" selected>Master Stereo Bus (master_stereo)</option>
+              <option value="binaural_virtualizer">Binaural HRTF Spatializer (binaural_virtualizer)</option>
+              <option value="ambisonics_b_format">Ambisonics B-Format Encoder (ambisonics_b_format)</option>
+              <option value="multichannel_direct">Multichannel Direct (multichannel_direct)</option>
+            </select>
+          </label>
+        </div>
+      </div>
+    </section>
+
+    <section class="scorecard-panel" aria-label="Adversarial Audit Scorecard">
+      <div class="scorecard-header">
+        <div>
+          <strong style="font-size: 1.05rem;">Synchronized Live Audit Scorecard</strong>
+          <div style="font-size: 0.75rem; color: var(--pico-muted-color);">Continuous Invariant & Governor Monitor</div>
+        </div>
+        <div><span id="scorecard-badge" class="badge-pass">100.00 / 100.00 ZERO-DEFECT</span></div>
+      </div>
+      <div class="grid">
+        <div><small>Memory Slab Alignment</small><div id="sc-memory" class="score-metric">PASS</div></div>
+        <div><small>Welford Stability (M2 &ge; 0)</small><div id="sc-welford" class="score-metric">PASS</div></div>
+        <div><small>Limiter Ceiling (&le; -0.3dB)</small><div id="sc-limiter" class="score-metric">PASS</div></div>
+        <div><small>Active Stream Tier</small><div id="sc-tier" class="score-metric">10,000</div></div>
+      </div>
+    </section>
+
+    <section style="margin-top: 1rem;" aria-label="Parameter Table">
+      <div id="preset-grid"></div>
+    </section>
+  </main>
+
+  <script type="module" src="./app.js"></script>
+</body>
+</html>
